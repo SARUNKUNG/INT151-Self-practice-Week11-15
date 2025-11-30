@@ -1,0 +1,139 @@
+สำหรับวีคนี้ได้เอางานใน project มาอธิบายความก้าวหน้าในการทำความรู้จากวิชานี้ไปร่วมใชเใน project 
+
+const config = {  // กำหนด url ไว้ไฟล์ config เพื่อง่ายต่อการเปลี่ยน
+  API_BASE_URL: "https://bscit.sit.kmutt.ac.th/intproj25/ssi4/itb-ecors/api"
+};
+export default config;
+
+
+
+import config from "../config/config.js"; // เรียกใช้ URL
+import {showErrorDialog} from "./myLib/showErrorDialog.js";
+
+async function loadPlans() { // function สำหรับ fetch API พร้อมมีการเช็คว่ามีข้อมูลมั้ย 
+  try {
+    const response = await fetch(`${config.API_BASE_URL}/v1/study-plans`);
+    console.log(response);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log("Data from API:", data);
+    renderTable(data.data || data);
+
+  } catch (error) {
+    console.error("Error loading study plans:", error);
+    showErrorDialog("There is a problem. Please try again later.");
+  }
+}
+
+function createManageButton() {  // function สำหรับปุ่ม login
+  const buttonmanage = document.querySelector(".ecors-button-manage");  // เรียกหา class .ecors-button-manage
+  const btn = document.createElement("button");  // สร้าง Element button
+
+  btn.className = "managebtn";  // ตั้งชื่อ class 
+  btn.textContent = "Manage study plan declaration and course reservation";  // เพื่อข้อความบน button
+  buttonmanage.appendChild(btn);  // ไปเป็นลูกของ buttonmanage
+    btn.addEventListener('click', (e) => {  // สร้าง event เพื่อที่จะใช้กดไปอีกหน้า
+    window.location.href = "reserve.html"
+  });
+}
+createManageButton();
+
+function renderTable(data) {  // function สำหรับตารางรายชื่อวิชาที่ fetch API มา
+  const tblElement = document.getElementById("planTable");   // เรียกหา id planTable
+
+  tblElement.innerHTML = "";  // เคลียร์ข้อมูลเก่าถ้ามีให้ว่างก่อน
+
+  data.forEach(d => {  // สร้าง loop ในการการสร้าง table เพื่อที่เราจะได้ไม่ต้องสร้างใหม่ตลอดเพราะมีรายวิชาค่อนข้างเยอะ
+    const tr = document.createElement("tr");  // สร้าง Element แถว tr 
+    tr.className = "ecors-row";  // ตั้งชื่อ class
+
+    const tdId = document.createElement("td");  // สร้าง Element คอลลัม tr
+    tdId.className = "ecors-id";  // ตั้งชื่อ class
+    tdId.textContent = d.id;  // ตั้งชื่อบนหัว
+
+    const tdPlanCode = document.createElement("td");
+    tdPlanCode.className = "ecors-planCode";
+    tdPlanCode.textContent = d.planCode;
+
+    const tdNameEng = document.createElement("td");
+    tdNameEng.className = "ecors-nameEng";
+    tdNameEng.textContent = d.nameEng;
+
+    const tdNameTh = document.createElement("td");
+    tdNameTh.className = "ecors-nameTh";
+    tdNameTh.textContent = d.nameTh;
+
+    tr.appendChild(tdId);  // เพิ่ม td ทั้งหมดเข้า tr
+    tr.appendChild(tdPlanCode);
+    tr.appendChild(tdNameEng);
+    tr.appendChild(tdNameTh);
+
+    tblElement.appendChild(tr);  // ใส่ tr เข้า tbody
+  });
+}
+
+window.addEventListener("DOMContentLoaded", loadPlans);  // เมื่อ HTML โหลดเสร็จแล้ว  เรียก loadPlans()
+
+
+
+export function showErrorDialog(  // ประกาศฟังก์ชัน และ export ออกไปให้ไฟล์อื่น import ใช้งานได้
+  message = "",
+  { okButton = false, onOk = null, allowEsc = false } = {},
+  res = null  // ถ้า call ฟังก์ชันแล้วส่ง response ของ fetch มา ฟังก์ชันจะเลือกข้อความ error ให้ตาม HTTP status
+) {
+  console.log("showErrorDialog");
+  // ลบ dialog เดิมออกก่อนเสมอ (กัน dialog ค้างจากรอบก่อน)
+   document.querySelectorAll(".ecors-dialog").forEach((d) => d.remove());
+  // เลือกข้อความตาม response
+  if (!message && res) {
+    switch (res.status) {
+      case 201:
+        message = "Declaration successful";
+        break;
+      case 404:
+        message = "404 - not found";
+        break;
+      case 409:
+        message = "You may have declared study plan already. Please check again.";
+        break;
+      default:
+        message = "There is a problem. Please try again later.";
+    }
+  } else if (!message) {
+    message = "There is a problem. Please try again later.";
+  }
+
+  const dialog = document.createElement("dialog");  // สร้างแท็ก dialog
+  dialog.className = "ecors-dialog";
+
+  const msg = document.createElement("p");  // สร้างข้อความใน dialog
+  msg.className = "ecors-dialog-message";
+  msg.textContent = message;
+  dialog.appendChild(msg);
+
+  // ปุ่ม OK
+  if (okButton) {
+    const okBtn = document.createElement("button");
+    okBtn.className = "ecors-button-dialog";
+    okBtn.textContent = "OK";
+
+    okBtn.addEventListener("click", () => {
+      // ปิดอย่างเดียว ไม่ remove ออกจาก DOM
+      dialog.close();
+      if (typeof onOk === "function") onOk();
+    });
+
+    dialog.appendChild(okBtn);
+  }
+  // ถ้า allowEsc=false  กันไม่ให้ปิดด้วย ESC
+  if (!allowEsc) {
+    dialog.addEventListener("cancel", (e) => e.preventDefault());
+  }
+
+  document.body.appendChild(dialog);  // เพิ่ม dialog เข้าใน body
+  dialog.showModal();  // ทำให้ dialog ลอยขึ้นมา
+}

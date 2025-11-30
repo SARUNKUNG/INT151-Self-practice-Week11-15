@@ -1,0 +1,71 @@
+<!-- Toggle Background Color (Event + DOM) -->
+
+<button id="toggle">Toggle Background</button>
+
+<script>
+  const btn = document.getElementById("toggle");  // เรียกหา id toggle
+
+  btn.addEventListener("click", () => {  // ผูก event listener กับปุ่ม btn เมื่อคลิก
+    document.body.style.backgroundColor =  // ส่วนนี้เริ่มการกำหนดค่าสีพื้นหลังของ <body> ผ่าน style.backgroundColor
+      document.body.style.backgroundColor === "black" ? "white" : "black";  // สลับระหว่างสีดำ/สีขาวทุกครั้งที่กดปุ่ม
+  });
+</script>
+
+
+<!-- Auto-Refresh Time (Date + setInterval) -->
+
+<p id="time"></p>
+
+<script>
+  function updateTime() {
+    const now = new Date();  // สร้าง Date object ใหม่ ที่ถือเวลา-วันที่ปัจจุบันของเครื่องผู้ใช้ ณ ขณะเรียกใช้งาน
+   
+    const h = String(now.getHours()).padStart(2, "0");
+    // now.getHours() คืนค่าชั่วโมง (0–23) String(...) แปลงเป็นสตริง  .padStart(2, "0") เติม 0 ด้านหน้าให้มีความยาวอย่างน้อย 2 ตัวอักษร เช่น 7 → "07"
+    const m = String(now.getMinutes()).padStart(2, "0");
+    // ดึงนาที ทำเหมือนชั่วโมง (เติม 0 ข้างหน้าเมื่อจำเป็น)
+    const s = String(now.getSeconds()).padStart(2, "0");
+    // ดึงวินาที และเติม 0 เช่นเดียวกัน
+
+    document.getElementById("time").textContent = `${h}:${m}:${s}`;
+    // นำสตริงที่ประกอบด้วย hh:mm:ss ใส่เข้าไปเป็น textContent ของ <p id="time"> textContent จะแสดงเฉพาะข้อความ
+  }
+
+  updateTime();
+  setInterval(updateTime, 1000);  // เรียก updateTime ซ้ำทุก ๆ 1000 มิลลิวินาที (1 วินาที) → ทำให้เวลาอัปเดตเรียลไทม์
+</script>
+
+
+<!-- Count Clicks -->
+
+<button id="btn">Click me</button>
+<p id="times">You clicked 0 times</p>
+
+<script>
+  let count = 0;  // ประกาศตัวแปร count เพื่อเก็บจำนวนการคลิก เริ่มต้น 0
+
+  document.getElementById("btn").addEventListener("click", () => {  // หา element ปุ่ม แล้วผูก event listener แบบ inline (ไม่เก็บตัวแปรปุ่มแยก) เมื่อปุ่มถูกคลิก จะเรียก arrow function ด้านใน
+    count++;  // เพิ่มค่า count ขึ้น 1
+    document.getElementById("times").textContent =  // หา <p id="times"> อีกครั้ง แล้วเปลี่ยนข้อความใหม่
+      `You clicked ${count} times`;  // สร้างสตริงที่ฝังค่า count เข้าไป
+  });
+</script>
+
+
+<!-- แสดงเวลาของหลายประเทศพร้อมกัน -->
+
+<script>
+function showWorldTime() {  // ประกาศฟังก์ชัน showWorldTime ซึ่งเมื่อเรียกจะพิมพ์เวลาแต่ละประเทศลงใน console
+    const options = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+    // สร้าง object options สำหรับใช้กับ toLocaleTimeString() เพื่อกำหนดรูปแบบเวลาเป็น hh:mm:ss (2 หลักเสมอ)
+
+    console.log("Thailand:", new Date().toLocaleTimeString("en-GB", { ...options, timeZone: "Asia/Bangkok" }));
+    console.log("Japan   :", new Date().toLocaleTimeString("en-GB", { ...options, timeZone: "Asia/Tokyo" }));
+    console.log("UK      :", new Date().toLocaleTimeString("en-GB", { ...options, timeZone: "Europe/London" }));
+    // new Date() สร้าง Date object ปัจจุบัน (เวลาของเครื่อง)
+    // .toLocaleTimeString("en-GB", {...}) แปลงเวลาตาม timezone ที่ระบุและรูปแบบตัวเลขแบบ en-GB (24-hour format โดย en-GB มักได้ 24 ชั่วโมง)
+    // { ...options, timeZone: "........." } ใช้ spread operator เพื่อคัดลอก properties จาก options แล้วเพิ่ม/ทับด้วย timeZone ที่ต้องการ
+}
+
+setInterval(showWorldTime, 1000);  // เรียก showWorldTime ทุก ๆ 1 วินาที → จะมี log ใหม่ใน console ทุกวินาที
+</script>

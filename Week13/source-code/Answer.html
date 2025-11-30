@@ -1,0 +1,62 @@
+<!-- Toggle Background Color (Event + DOM) -->
+
+<button id="toggle">Toggle Background</button>
+
+<script>
+  const btn = document.getElementById("toggle");
+
+  btn.addEventListener("click", () => {
+    document.body.style.backgroundColor =
+      document.body.style.backgroundColor === "black" ? "white" : "black";
+  });
+</script>
+
+
+<!-- Auto-Refresh Time (Date + setInterval) -->
+
+<p id="time"></p>
+
+<script>
+  function updateTime() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, "0");
+    const m = String(now.getMinutes()).padStart(2, "0");
+    const s = String(now.getSeconds()).padStart(2, "0");
+
+    document.getElementById("time").textContent = `${h}:${m}:${s}`;
+  }
+
+  updateTime();
+  setInterval(updateTime, 1000);
+</script>
+
+
+<!-- Count Clicks -->
+
+<button id="btn">Click me</button>
+<p id="times">You clicked 0 times</p>
+
+<script>
+  let count = 0;
+
+  document.getElementById("btn").addEventListener("click", () => {
+    count++;
+    document.getElementById("times").textContent =
+      `You clicked ${count} times`;
+  });
+</script>
+
+
+<!-- แสดงเวลาของหลายประเทศพร้อมกัน -->
+
+<script>
+function showWorldTime() {
+    const options = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+
+    console.log("Thailand:", new Date().toLocaleTimeString("en-GB", { ...options, timeZone: "Asia/Bangkok" }));
+    console.log("Japan   :", new Date().toLocaleTimeString("en-GB", { ...options, timeZone: "Asia/Tokyo" }));
+    console.log("UK      :", new Date().toLocaleTimeString("en-GB", { ...options, timeZone: "Europe/London" }));
+}
+
+setInterval(showWorldTime, 1000);
+</script>
